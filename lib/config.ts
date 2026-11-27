@@ -3,30 +3,29 @@
  * Colours live in app/globals.css.
  */
 export const config = {
-  name: "Your Name", // TODO: replace with your name
+  name: "Amanda",
   university: "The Jomo Kenyatta University of Agriculture and Technology",
   degree: "BSc. Mathematics and Computer Science",
 
   event: {
-    // 19 November 2027, 11:00 Nairobi time. TODO: confirm the year and end time.
-    start: "2027-11-19T11:00:00+03:00",
-    end: "2027-11-19T17:00:00+03:00",
+    // 19 December 2026, 11:00 Nairobi time.
+    start: "2026-12-19T11:00:00+03:00",
+    end: "2026-12-19T19:00:00+03:00",
     timeZone: "Africa/Nairobi",
     timeLabel: "Eleven o’clock in the morning",
   },
 
-  rsvpBy: "5 November 2027", // TODO: set your real RSVP deadline
+  rsvp: { maxGuests: 3 },
+
+  rsvpBy: "14th December 2026",
 
   venue: {
     name: "Nature Breeze Gardens",
     address: "Nderi Road, Rungiri, Gitaru, Kikuyu",
-    // TODO: drop the exact pin here (right-click the place in Google Maps and
-    // copy the two numbers). Live "almost there" updates need these.
-    lat: null as number | null,
-    lng: null as number | null,
+    lat: -1.231385113459182, 
+    lng: 36.664450466512136,
   },
 
-  // TODO: placeholder programme, replace with the real one
   programme: [
     { time: "11:00", title: "Arrive & say hello", text: "Grab a drink and wander the garden with us." },
     { time: "12:00", title: "A toast to the graduate", text: "Raise a glass to the people who got me here." },

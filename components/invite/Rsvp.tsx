@@ -109,7 +109,7 @@ export function Rsvp() {
               name="name"
               autoComplete="name"
               maxLength={LIMITS.name}
-              placeholder="e.g. Nia Wanjiru"
+              placeholder="e.g. Gwendolyn Amanda"
               className={field}
             />
           </label>
