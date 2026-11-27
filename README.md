@@ -37,4 +37,29 @@ Images live in `assets/`. Replace a file with one of the same name:
 - `lib/config.ts`: all event details
 - `lib/event.ts`: date, initials, name and directions helpers
 - `lib/useNow.ts`: ticking clock used by the countdown
+- `lib/rsvp-schema.ts`, `lib/rsvp.ts` and `app/api/rsvp/route.ts`: checking and saving replies
+- `docs/apps-script.gs`: the script that goes in your Google Sheet
 - Fonts (Italiana and DM Sans) are self-hosted with Fontsource, so there are no requests to Google.
+
+## Collecting RSVPs in Google Sheets
+
+Replies go from the form to `/api/rsvp`, which checks them and sends them to a small Google Apps Script attached to your sheet. The script's address and a shared secret stay on the server, so guests never see them.
+
+1. Create a new Google Sheet.
+2. In the sheet, open **Extensions > Apps Script**. Delete the code that is there, paste in the contents of `docs/apps-script.gs`, and save.
+3. Open **Project Settings**, scroll to **Script properties**, and add a property named `RSVP_SECRET` with a long random value. Keep a copy.
+4. Click **Deploy > New deployment**, choose the type **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then deploy. Approve the permissions when asked. (Google shows an "unverified app" warning for your own script. Choose **Advanced**, then **Go to project**. The script is limited to this one sheet by the `@OnlyCurrentDoc` line at its top, so Google should not ask for access to all your spreadsheets. If it does, that line is missing.) Copy the **Web app URL**, which ends in `/exec`.
+5. Copy `.env.example` to `.env.local` and fill in both values:
+   - `GOOGLE_SHEETS_WEBHOOK_URL`: the Web app URL
+   - `GOOGLE_SHEETS_SECRET`: the `RSVP_SECRET` value from step 3
+6. Restart `pnpm dev` and send a test reply. A row appears in the **RSVPs** tab, and the **Summary** tab shows the totals. Both tabs are created for you.
+7. When you deploy the site (for example on Vercel), add the same two variables in the project's environment settings and redeploy.
+
+Good to know:
+
+- If you edit the script later, use **Deploy > Manage deployments > edit > New version**, otherwise the URL keeps running the old code.
+- Open the Web app URL in a browser. You should see `RSVP endpoint is running`.
+- If you approved the script before adding `@OnlyCurrentDoc`, remove its old access at myaccount.google.com/permissions (find the script by name), then deploy a new version and approve again.
+- Without these two variables, replies are not saved. In development the form still works and logs a warning, but on a live site it shows an error so you notice.
+- The **Check** column flags names that appear twice. Two different guests with the same name are both counted, so look there before trusting the totals.
+- The sheet is private to you. Share it from Google Sheets if family should see the replies.
