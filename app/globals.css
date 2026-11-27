@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
+/*
+  THE COLOUR CONTROL PANEL
+  Every colour on the site comes from this block. Change a hex value here
+  and the whole site (including the butterfly and Lorenz curves) follows.
+  Pastels are for strokes, fills and backgrounds. Text is always --ink.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* the five pastels */
+  --lilac: #cdb8f0;
+  --mint: #b8e6d0;
+  --butter: #fbe7a6;
+  --peach: #fbc9b0;
+  --sky: #bfe0f5;
+
+  /* surfaces and text */
+  --paper: #fbfaf7;
+  --grid: #e4e8ee;
+  --ink: #2a2540;
+  --ink-soft: #5b5675;
+
+  /* roles: point these at any pastel above */
+  --accent: var(--lilac);
+  --accent-soft: color-mix(in srgb, var(--accent) 35%, var(--paper));
+  --on-accent: var(--ink);
+
+  /* gradient stops used by the curves */
+  --curve-1: var(--sky);
+  --curve-2: var(--lilac);
+  --curve-3: var(--peach);
+
+  --grid-size: 28px;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-lilac: var(--lilac);
+  --color-mint: var(--mint);
+  --color-butter: var(--butter);
+  --color-peach: var(--peach);
+  --color-sky: var(--sky);
+  --color-paper: var(--paper);
+  --color-grid: var(--grid);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-work-sans), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
