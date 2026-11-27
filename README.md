@@ -1,6 +1,6 @@
 # Graduation RSVP
 
-A mobile-first graduation invite. Guests open an envelope, watch the Lorenz attractor and butterfly curve draw themselves on graph paper, then see the programme, get live directions and RSVP.
+A mobile-first graduation invitation. Guests scroll to open a painted envelope, and the card grows into the invitation: the date, countdown, programme, directions and an RSVP.
 
 Built with Next.js (App Router), React, TypeScript and Tailwind CSS 4.
 
@@ -17,14 +17,24 @@ This version of Next.js differs from older ones. See `AGENTS.md` and the docs in
 
 ## Change the details
 
-Edit `lib/config.ts`: name, degree, date and time, venue, coordinates and programme. Search the file for `TODO` to find what still needs real values.
+Edit `lib/config.ts`: name, degree, date and time, venue, RSVP deadline and programme. Search the file for `TODO` to find what still needs real values. The weekday is worked out from the date, so it is never typed by hand.
 
 ## Change the colours
 
-Everything lives in the first block of `app/globals.css`.
+Everything lives at the top of `app/globals.css` as `oklch` tokens (`--primary`, `--teal`, `--blush`, `--lilac`, `--gold`, `--sky` and so on). Change a value there and the whole site follows.
 
-- Swap any of the five pastels (`--lilac`, `--mint`, `--butter`, `--peach`, `--sky`).
-- Point `--accent` at a different pastel to recolour buttons and highlights.
-- Point `--curve-1`, `--curve-2` and `--curve-3` at any colours to recolour the butterfly and attractor gradient.
+## Change the images
 
-Pastels are for strokes and fills only. Text stays `--ink` so it remains readable.
+Images live in `assets/`. Replace a file with one of the same name:
+
+- `hero-garden.jpg`: the painted frame behind the hero and the card inside the envelope
+- `envelope-paper.jpg`: the envelope paper
+- `butterfly.jpg`: the blue butterfly in the hero (its white background is blended away)
+
+## Structure
+
+- `components/invite/`: Envelope (scroll-driven), Hero, Details, Countdown, GardenDay, Rsvp, Butterfly
+- `lib/config.ts`: all event details
+- `lib/event.ts`: date, initials, name and directions helpers
+- `lib/useNow.ts`: ticking clock used by the countdown
+- Fonts (Italiana and DM Sans) are self-hosted with Fontsource, so there are no requests to Google.
