@@ -19,9 +19,10 @@ const words = config.name.trim().split(/\s+/);
 export const nameLines = [words[0], words.slice(1).join(" ")] as const;
 export const initials = words.map((w) => w[0]?.toUpperCase()).slice(0, 2).join("");
 
-/** Directions link. Uses the exact pin once lat/lng are set, otherwise the venue name and address. */
+/** Directions link: your own Google Maps link, or a search by venue name if none is set. */
 export function mapsUrl() {
-  const { lat, lng, name, address } = config.venue;
+  const { mapsUrl, lat, lng, name, address } = config.venue;
+  if (mapsUrl) return mapsUrl;
   const q = lat !== null && lng !== null ? `${lat},${lng}` : `${name}, ${address}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }

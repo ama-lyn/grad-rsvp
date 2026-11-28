@@ -19,7 +19,8 @@ export function Hero() {
       <Image
         src={morpho}
         alt=""
-        priority
+        loading="eager"
+        fetchPriority="low"
         className="animate-float mb-[1svh] w-[clamp(4.5rem,14svh,9rem)]"
       />
       <Eyebrow>Class of {eventDate.year}</Eyebrow>

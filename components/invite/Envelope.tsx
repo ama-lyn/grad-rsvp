@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import paperImg from "@/assets/envelope-paper.jpg";
 import cardImg from "@/assets/hero-garden.jpg";
 import { Hero } from "@/components/invite/Hero";
@@ -11,6 +12,9 @@ const range = (p: number, start: number, end: number) => clamp((p - start) / (en
 
 /** Full-screen painted envelope that opens as the visitor scrolls. */
 export function Envelope() {
+  // Fetch the envelope paper straight away, before anything else on the page
+  preload(paperImg.src, { as: "image", fetchPriority: "high" });
+
   const ref = useRef<HTMLDivElement>(null);
   const [p, setP] = useState(0);
 
@@ -45,7 +49,9 @@ export function Envelope() {
   const flapGone = range(p, 0.42, 0.55);
   const angle = flap * 180;
 
+  // The solid colour shows while the paper image loads, so nothing behind the envelope can peek through
   const paper = {
+    backgroundColor: "#e8dfca",
     backgroundImage: `url(${paperImg.src})`,
     backgroundSize: "cover",
     backgroundPosition: "center",
@@ -69,6 +75,8 @@ export function Envelope() {
               right: `${24 * (1 - grow)}px`,
               borderRadius: `${4 * (1 - grow)}px`,
               transform: `translateY(${(1 - card) * 25}%)`,
+              // Stays hidden until the envelope has started to open, so the invitation is never seen first
+              visibility: card > 0 ? "visible" : "hidden",
             }}
           >
             <div className="h-full" style={{ transform: `scale(${0.82 + grow * 0.18})` }}>
