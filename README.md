@@ -52,7 +52,7 @@ Replies go from the form to `/api/rsvp`, which checks them and sends them to a s
 5. Copy `.env.example` to `.env.local` and fill in both values:
    - `GOOGLE_SHEETS_WEBHOOK_URL`: the Web app URL
    - `GOOGLE_SHEETS_SECRET`: the `RSVP_SECRET` value from step 3
-6. Restart `pnpm dev` and send a test reply. A row appears in the **RSVPs** tab, and the **Summary** tab shows the totals. Both tabs are created for you.
+6. Restart `pnpm dev` and send a test reply. A row appears in the **Graduation RSVPs** tab, and the **Summary** tab shows the totals and a list of everyone who is coming. Both tabs are created for you.
 7. When you deploy the site (for example on Vercel), add the same two variables in the project's environment settings and redeploy.
 
 Good to know:
@@ -61,5 +61,8 @@ Good to know:
 - Open the Web app URL in a browser. You should see `RSVP endpoint is running`.
 - If you approved the script before adding `@OnlyCurrentDoc`, remove its old access at myaccount.google.com/permissions (find the script by name), then deploy a new version and approve again.
 - Without these two variables, replies are not saved. In development the form still works and logs a warning, but on a live site it shows an error so you notice.
+- Each reply is one row. The guests a person brings are listed by name in **Guests with them**, and **Party size** counts the person plus their guests.
+- The **Summary** tab is filled in by the script, not by formulas, so it keeps working if you rename tabs or use another region setting. It refreshes when a reply arrives, when you open the sheet, and when you edit a reply.
+- If the script finds an older layout of the replies tab, it renames it to "... (old layout)" and starts a new one. Nothing is deleted.
 - The **Check** column flags names that appear twice. Two different guests with the same name are both counted, so look there before trusting the totals.
 - The sheet is private to you. Share it from Google Sheets if family should see the replies.
