@@ -22,8 +22,9 @@ export const config = {
   venue: {
     name: "Nature Breeze Gardens",
     address: "Nderi Road, Rungiri, Gitaru, Kikuyu",
-    lat: -1.231385113459182, 
-    lng: 36.664450466512136,
+    lat: -1.231664,
+    lng: 36.6644612,
+    mapsUrl: "https://maps.app.goo.gl/FTXkBQvMNEZJRhH49",
   },
 
   programme: [

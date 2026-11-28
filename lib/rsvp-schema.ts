@@ -4,11 +4,14 @@ import { config } from "@/lib/config";
 export type Rsvp = {
   name: string;
   attending: boolean;
-  guests: number; // people coming, the guest included. 0 when not attending.
+  guests: string[]; // names of the people coming with them. Empty when not attending.
   note: string;
 };
 
 export const LIMITS = { name: 80, note: 300 } as const;
+
+/** How many extra guests one reply can add (the replier counts as one of config.rsvp.maxGuests). */
+export const MAX_EXTRA_GUESTS = Math.max(0, config.rsvp.maxGuests - 1);
 
 export type ParseResult =
   | { ok: true; value: Rsvp; bot: boolean }
@@ -24,6 +27,9 @@ function clean(v: unknown, max: number): string {
     .slice(0, max);
 }
 
+/** Names are stored comma-separated in the sheet, so commas inside a name become spaces. */
+const cleanName = (v: unknown) => clean(typeof v === "string" ? v.replace(/,/g, " ") : v, LIMITS.name);
+
 export function parseRsvp(input: unknown): ParseResult {
   if (typeof input !== "object" || input === null) return { ok: false, error: "Something went wrong. Please try again." };
   const d = input as Record<string, unknown>;
@@ -31,7 +37,7 @@ export function parseRsvp(input: unknown): ParseResult {
   // Real guests never see the hidden "website" field. Bots fill it in.
   const bot = typeof d.website === "string" && d.website.trim() !== "";
 
-  const name = clean(d.name, LIMITS.name);
+  const name = cleanName(d.name);
   if (name.length < 2) return { ok: false, error: "Please enter your name." };
 
   if (d.attending !== "yes" && d.attending !== "no") {
@@ -39,11 +45,16 @@ export function parseRsvp(input: unknown): ParseResult {
   }
   const attending = d.attending === "yes";
 
-  let guests = 0;
+  let guests: string[] = [];
   if (attending) {
-    guests = typeof d.guests === "number" ? d.guests : Number(d.guests);
-    if (!Number.isInteger(guests) || guests < 1 || guests > config.rsvp.maxGuests) {
-      return { ok: false, error: `Please choose between 1 and ${config.rsvp.maxGuests} people.` };
+    const raw = Array.isArray(d.guests) ? d.guests : [];
+    // A guest box left empty is simply ignored
+    guests = raw.map(cleanName).filter((g) => g !== "");
+    if (guests.length > MAX_EXTRA_GUESTS) {
+      return { ok: false, error: `You can add up to ${MAX_EXTRA_GUESTS} ${MAX_EXTRA_GUESTS === 1 ? "guest" : "guests"}.` };
+    }
+    if (guests.some((g) => g.length < 2)) {
+      return { ok: false, error: "Please enter each guest’s full name." };
     }
   }
 

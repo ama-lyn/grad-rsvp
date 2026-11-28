@@ -8,16 +8,19 @@ import "@fontsource/dm-sans/500.css";
 import "@fontsource/dm-sans/600.css";
 import { config } from "@/lib/config";
 import { eventDate } from "@/lib/event";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const title = `${config.name}’s Graduation · ${eventDate.month} ${eventDate.year}`;
 const description = `Open your invitation to ${config.name}’s graduation celebration at ${config.venue.name}.`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title,
   description,
-  openGraph: { title, description, type: "website" },
-  twitter: { card: "summary_large_image", title, description },
+  // The preview picture comes from app/og/route.tsx, drawn from lib/config.ts
+  openGraph: { title, description, type: "website", images: [{ url: "/og", width: 1200, height: 630, alt: title }] },
+  twitter: { card: "summary_large_image", title, description, images: ["/og"] },
 };
 
 export const viewport: Viewport = {

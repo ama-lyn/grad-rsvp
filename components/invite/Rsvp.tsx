@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Plus, X } from "lucide-react";
 import { Butterfly } from "@/components/invite/Butterfly";
 import { Eyebrow } from "@/components/invite/ui";
 import { config } from "@/lib/config";
-import { LIMITS, parseRsvp } from "@/lib/rsvp-schema";
+import { LIMITS, MAX_EXTRA_GUESTS, parseRsvp } from "@/lib/rsvp-schema";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "sending" | "sent";
@@ -14,7 +14,8 @@ export function Rsvp() {
   const [status, setStatus] = useState<Status>("idle");
   const [attend, setAttend] = useState<"yes" | "no">("yes");
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState({ first: "", attending: true });
+  const [guests, setGuests] = useState<string[]>([]);
+  const [saved, setSaved] = useState({ first: "", attending: true, guests: [] as string[] });
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -23,7 +24,7 @@ export function Rsvp() {
     const payload = {
       name: f.get("name"),
       attending: attend,
-      guests: attend === "yes" ? Number(f.get("guests")) : 0,
+      guests: attend === "yes" ? guests : [],
       note: f.get("note"),
       website: f.get("website"), // hidden field, only bots fill it
     };
@@ -46,7 +47,11 @@ export function Rsvp() {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         throw new Error(data?.error ?? "We couldn’t save your reply just now. Please try again in a moment.");
       }
-      setSaved({ first: check.value.name.split(" ")[0], attending: check.value.attending });
+      setSaved({
+        first: check.value.name.split(" ")[0],
+        attending: check.value.attending,
+        guests: check.value.guests.map((g) => g.split(" ")[0]),
+      });
       setStatus("sent");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -70,10 +75,7 @@ export function Rsvp() {
 
   return (
     <section id="rsvp" className="px-6 py-16">
-      <Butterfly className="h-8 w-8" color="var(--blush)" />
-      <div className="mt-3">
-        <Eyebrow>I hope you can make it</Eyebrow>
-      </div>
+      <Eyebrow>I hope you can make it</Eyebrow>
       <h2 className="mt-3 font-serif text-5xl leading-[1.05] text-primary">Will you be there?</h2>
       <p className="mt-4 text-muted-foreground">
         Let me know by {config.rsvpBy}. It wouldn’t be the same without you there.
@@ -84,16 +86,11 @@ export function Rsvp() {
           <Butterfly className="mx-auto h-12 w-12" color="var(--teal)" />
           <p className="mt-3 font-serif text-2xl">
             {saved.attending
-              ? `Thank you, ${saved.first}! Can’t wait to celebrate with you.`
+              ? `Thank you, ${saved.first}! Can’t wait to celebrate with ${
+                  saved.guests.length ? `you, ${saved.guests.join(" and ")}` : "you"
+                }.`
               : `Thank you for letting me know, ${saved.first}. You’ll be missed.`}
           </p>
-          <button
-            type="button"
-            onClick={() => setStatus("idle")}
-            className="mt-4 text-sm font-medium text-teal underline underline-offset-4"
-          >
-            Reply for someone else
-          </button>
         </div>
       ) : (
         <form
@@ -122,17 +119,43 @@ export function Rsvp() {
             </div>
           </fieldset>
 
-          {attend === "yes" && (
-            <label className="block">
-              <span className="text-sm font-medium">How many of you are coming?</span>
-              <select name="guests" defaultValue="1" className={field}>
-                {Array.from({ length: config.rsvp.maxGuests }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>
-                    {n === 1 ? "Just me" : `${n} people, including me`}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {attend === "yes" && MAX_EXTRA_GUESTS > 0 && (
+            <fieldset>
+              <legend className="text-sm font-medium">Who’s coming with you?</legend>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Add their names so I know everyone who’s coming. You can add up to {MAX_EXTRA_GUESTS}.
+              </p>
+              {guests.map((g, i) => (
+                <div key={i} className="mt-3 flex items-center gap-2">
+                  <input
+                    value={g}
+                    onChange={(e) => setGuests(guests.map((x, j) => (j === i ? e.target.value : x)))}
+                    maxLength={LIMITS.name}
+                    autoComplete="off"
+                    aria-label={`Guest ${i + 1} full name`}
+                    placeholder="Guest’s full name"
+                    className="w-full rounded-xl border border-border bg-secondary px-4 py-3.5 outline-hidden focus:border-teal"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setGuests(guests.filter((_, j) => j !== i))}
+                    aria-label={`Remove guest ${i + 1}`}
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-border bg-secondary"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+              {guests.length < MAX_EXTRA_GUESTS && (
+                <button
+                  type="button"
+                  onClick={() => setGuests([...guests, ""])}
+                  className="mt-3 inline-flex items-center gap-2 rounded-full border border-teal px-4 py-2.5 text-sm font-medium text-teal"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" /> {guests.length ? "Add another guest" : "Add a guest"}
+                </button>
+              )}
+            </fieldset>
           )}
 
           <label className="block">
