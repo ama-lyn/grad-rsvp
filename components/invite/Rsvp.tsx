@@ -63,7 +63,7 @@ export function Rsvp() {
     <label
       className={cn(
         "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-4 text-sm",
-        attend === v ? "border-teal bg-accent" : "border-border bg-secondary",
+        attend === v ? "border-teal bg-background shadow-sm" : "border-primary/25 bg-transparent",
       )}
     >
       <input type="radio" name="attend" value={v} checked={attend === v} onChange={() => setAttend(v)} className="accent-primary" />
@@ -74,15 +74,20 @@ export function Rsvp() {
   const field = "mt-2 w-full rounded-xl border border-border bg-secondary px-4 py-3.5 outline-hidden focus:border-teal";
 
   return (
-    <section id="rsvp" className="px-6 py-16">
+    <section id="rsvp" className="bg-sky px-6 py-16 md:px-10 md:py-28">
+      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1fr_minmax(0,30rem)] md:items-start md:gap-24">
+      <div className="md:sticky md:top-24">
       <Eyebrow>I hope you can make it</Eyebrow>
-      <h2 className="mt-3 font-serif text-5xl leading-[1.05] text-primary">Will you be there?</h2>
-      <p className="mt-4 text-muted-foreground">
+      <h2 className="mt-3 font-serif text-5xl leading-[1.05] text-primary md:text-6xl lg:text-7xl">Will you be there?</h2>
+      <p className="mt-4 text-muted-foreground md:text-lg">
         Let me know by {config.rsvpBy}. It wouldn’t be the same without you there.
       </p>
+      </div>
+
+      <div>
 
       {status === "sent" ? (
-        <div className="mt-10 rounded-xl bg-accent p-6 text-center" role="status">
+        <div className="rounded-xl bg-background p-6 text-center shadow-sm md:p-8" role="status">
           <Butterfly className="mx-auto h-12 w-12" color="var(--teal)" />
           <p className="mt-3 font-serif text-2xl">
             {saved.attending
@@ -97,7 +102,7 @@ export function Rsvp() {
           onSubmit={onSubmit}
           onInput={() => error && setError("")}
           noValidate
-          className="relative mt-10 space-y-6"
+          className="relative mt-10 space-y-6 md:mt-0"
         >
           <label className="block">
             <span className="text-sm font-medium">Your name</span>
@@ -176,7 +181,7 @@ export function Rsvp() {
           />
 
           {error && (
-            <p role="alert" className="rounded-xl border border-blush bg-blush/20 px-4 py-3 text-sm">
+            <p role="alert" className="rounded-xl border border-blush bg-background px-4 py-3 text-sm">
               {error}
             </p>
           )}
@@ -190,6 +195,8 @@ export function Rsvp() {
           </button>
         </form>
       )}
+      </div>
+      </div>
     </section>
   );
 }
