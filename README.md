@@ -23,13 +23,29 @@ Edit `lib/config.ts`: name, degree, date and time, venue, RSVP deadline and prog
 
 Everything lives at the top of `app/globals.css` as `oklch` tokens (`--primary`, `--teal`, `--blush`, `--lilac`, `--gold`, `--sky` and so on). Change a value there and the whole site follows.
 
+The letter pressed into the wax seal has its own colour, `--seal-ink`.
+
+## The programme
+
+The programme is not shown on the website yet. Its items are kept in `programme` in `lib/config.ts`, and `showProgramme` is `false`. When it is ready, update the times and items, then change `showProgramme` to `true`. A "How the day runs" section appears between the countdown and the RSVP. Nothing else needs to change.
+
+## Desktop
+
+The whole page is laid out for desktop as well as phones.
+
+- **Envelope:** it spans the window like a real envelope. Scroll to lift the flap, and the invitation rises out as a small card, then grows to fill the whole window.
+- **The painting:** on a phone the invitation uses the whole painting. On a desktop the painting is not stretched. Its four corners (`assets/corners/`) frame the window instead, and are sized from the window so they never crowd the writing.
+- **Sections:** "A day to celebrate" and the RSVP use two columns on a wide screen (writing on the left, details or form on the right) and stack on a phone. Content never gets wider than about 72rem.
+
 ## Change the images
 
 Images live in `assets/`. Replace a file with one of the same name:
 
-- `hero-garden.jpg`: the painted frame behind the hero and the card inside the envelope
+- `hero-garden.jpg`: the painted frame behind the invitation on a phone
+- `corners/*.webp`: the four painted corners used on desktop, cut from `hero-garden.jpg` with soft edges. If you change `hero-garden.jpg`, these need cutting again
 - `envelope-paper.jpg`: the envelope paper
-- `butterfly.jpg`: the blue butterfly in the hero (its white background is blended away)
+- `seal.png`: the pink wax seal on the envelope (the initial is drawn on top of it)
+- `butterfly.png`: the blue butterfly in the hero (transparent background)
 
 ## Structure
 

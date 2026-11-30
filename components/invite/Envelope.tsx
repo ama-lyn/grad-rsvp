@@ -5,6 +5,8 @@ import { preload } from "react-dom";
 import paperImg from "@/assets/envelope-paper.jpg";
 import cardImg from "@/assets/hero-garden.jpg";
 import { Hero } from "@/components/invite/Hero";
+import { HeroCorners } from "@/components/invite/HeroCorners";
+import { WaxSeal } from "@/components/invite/WaxSeal";
 import { initials } from "@/lib/event";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -59,26 +61,31 @@ export function Envelope() {
 
   return (
     <div ref={ref} className="relative h-[340svh]">
-      <div className="sticky top-0 h-svh overflow-hidden" style={{ perspective: "1400px" }}>
+      <div
+        className="sticky top-0 h-svh overflow-hidden [--col:100%] md:[--col:clamp(360px,46svh,448px)]"
+        style={{ perspective: "1400px" }}
+      >
         <div className="absolute inset-0">
           {/* back of envelope */}
           <div className="absolute inset-0 brightness-90" style={paper} />
 
           {/* the invitation inside: grows to fill the screen once it is out */}
           <div
-            className="absolute overflow-hidden bg-card bg-cover bg-center shadow-2xl"
+            className="absolute overflow-hidden bg-card bg-[image:var(--garden)] bg-cover bg-center shadow-2xl md:bg-[#fcf6e6] md:bg-none"
             style={{
-              backgroundImage: `url(${cardImg.src})`,
+              ["--garden" as string]: `url(${cardImg.src})`,
+              containerType: "inline-size",
               top: `${12 * (1 - grow)}%`,
               bottom: `${8 * (1 - grow)}%`,
-              left: `${24 * (1 - grow)}px`,
-              right: `${24 * (1 - grow)}px`,
+              left: `calc(((100% - var(--col)) / 2 + 24px) * ${1 - grow})`,
+              right: `calc(((100% - var(--col)) / 2 + 24px) * ${1 - grow})`,
               borderRadius: `${4 * (1 - grow)}px`,
               transform: `translateY(${(1 - card) * 25}%)`,
               // Stays hidden until the envelope has started to open, so the invitation is never seen first
               visibility: card > 0 ? "visible" : "hidden",
             }}
           >
+            <HeroCorners />
             <div className="h-full" style={{ transform: `scale(${0.82 + grow * 0.18})` }}>
               <Hero />
             </div>
@@ -138,18 +145,7 @@ export function Envelope() {
             className="pointer-events-none absolute left-1/2 top-[52%] z-20"
             style={{ opacity: 1 - seal, transform: `translate(-50%,-50%) scale(${1 + seal * 0.4})` }}
           >
-            <div className="relative grid place-items-center">
-              {/* ribbon tails */}
-              <svg className="absolute top-12 h-16 w-16" viewBox="0 0 64 64" aria-hidden="true">
-                <path d="M22 0 L12 58 L22 50 L30 60 L32 0Z" fill="var(--teal)" />
-                <path d="M42 0 L52 58 L42 50 L34 60 L32 0Z" fill="var(--teal)" opacity="0.85" />
-              </svg>
-              <div className="relative grid h-20 w-20 place-items-center rounded-full bg-primary shadow-xl ring-4 ring-primary/20">
-                <div className="grid h-16 w-16 place-items-center rounded-full border border-dashed border-primary-foreground/50">
-                  <span className="font-serif text-2xl tracking-wider text-primary-foreground">{initials}</span>
-                </div>
-              </div>
-            </div>
+            <WaxSeal initials={initials} className="h-24 w-24 md:h-32 md:w-32" />
           </div>
 
           <div className="pointer-events-none absolute inset-x-0 bottom-8 z-20 text-center text-primary" style={{ opacity: 1 - seal }}>

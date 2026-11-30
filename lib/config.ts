@@ -27,6 +27,10 @@ export const config = {
     mapsUrl: "https://maps.app.goo.gl/FTXkBQvMNEZJRhH49",
   },
 
+  // The programme is not shown on the website yet. When it is ready, check the times below,
+  // then change this to true and it appears. Nothing else needs to change.
+  showProgramme: false as boolean,
+
   programme: [
     { time: "11:00", title: "Arrive & say hello", text: "Grab a drink and wander the garden with us." },
     { time: "12:00", title: "A toast to the graduate", text: "Raise a glass to the people who got me here." },
